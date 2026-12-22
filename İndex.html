@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bütçem</title>
+
+  <!-- Apple (iPhone / iPad) & Android PWA Tam Ekran Ayarları -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bütçem" />
+  <meta name="application-name" content="Bütçem" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Uygulama İkonu & Manifest (iPhone Ana Ekran İkonu) -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='256' r='150' fill='none' stroke='%23ffffff' stroke-width='26' opacity='0.95'/%3E%3Ctext x='256' y='312' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='185' font-weight='900' fill='%23ffffff'%3E%E2%82%BA%3C/text%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
+
+  <script>
+    (function setupMobilePWA() {
+      try {
+        const size = 512;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        if (ctx) {
+          const grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, "#4f46e5");
+          grad.addColorStop(1, "#7c3aed");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          const glow = ctx.createRadialGradient(140, 120, 20, 256, 256, 360);
+          glow.addColorStop(0, "rgba(255,255,255,0.22)");
+          glow.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.beginPath();
+          ctx.arc(256, 256, 152, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.92)";
+          ctx.lineWidth = 26;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 195px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("₺", 256, 272);
+
+          const pngUrl = canvas.toDataURL("image/png");
+          const appleLink = document.getElementById("apple-touch-icon");
+          if (appleLink) appleLink.href = pngUrl;
+
+          const manifestObj = {
+            name: "Bütçem — Harcama Takip",
+            short_name: "Bütçem",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#f8fafc",
+            theme_color: "#4f46e5",
+            orientation: "portrait",
+            icons: [
+              { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+          const manifestLink = document.getElementById("app-manifest");
+          if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+    .safe-bottom {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 640px) {
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="number"],
+      input[type="date"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    .thin-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .mini-placeholder::placeholder {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ================================================== -->
+  <!-- 1. GİRİŞ YAP / ÜYE OL / ŞİFRE SIFIRLAMA EKRANI      -->
+  <!-- ================================================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col items-center justify-center p-4 safe-top safe-bottom bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-7 text-center text-white">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-3 shadow-inner">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight">Bütçem</h1>
+        <p class="text-xs text-indigo-100 mt-1 font-medium">Günlük harcamalarını takip et, ay sonunu kontrol altına al</p>
+      </div>
+
+      <div class="p-6">
+        <div id="auth-tabs-bar" class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-6">
+          <button type="button" id="auth-tab-login"
+            class="py-2.5 rounded-lg text-xs font-extrabold transition bg-white text-indigo-700 shadow-sm">
+            Giriş Yap
+          </button>
+          <button type="button" id="auth-tab-register"
+            class="py-2.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
+            Üye Ol
+          </button>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı</label>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="Kullanıcı adınızı girin"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="login-password" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Şifre</label>
+              <button type="button" id="open-forgot-btn"
+                class="text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+                Şifremi Unuttum
+              </button>
+            </div>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Şifrenizi girin"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+
+          <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+            <input type="checkbox" id="login-remember"
+              class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-xs font-semibold text-slate-600">Oturumu kaydet <span class="text-slate-400 font-normal">(sonraki girişte otomatik açılır)</span></span>
+          </label>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-indigo-200 transition">
+            Giriş Yap
+          </button>
+        </form>
+
+        <form id="register-form" class="hidden space-y-3.5">
+          <div>
+            <label for="reg-username" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı</label>
+            <input type="text" id="reg-username" required autocomplete="username" placeholder="Kullanıcı adı belirle"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+          <div>
+            <label for="reg-email" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">E-posta Adresi</label>
+            <input type="email" id="reg-email" required autocomplete="email" placeholder="ornek@eposta.com"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+            <p class="text-[11px] text-slate-400 mt-1">Sadece şifreni unuttuğunda kurtarma bağlantısı göndermek için kullanılır.</p>
+          </div>
+          <div>
+            <label for="reg-password" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Şifre</label>
+            <input type="password" id="reg-password" required autocomplete="new-password" placeholder="En az 4 karakter şifre"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+          <div>
+            <label for="reg-password-confirm" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Şifre Tekrar</label>
+            <input type="password" id="reg-password-confirm" required autocomplete="new-password" placeholder="Şifrenizi tekrar girin"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-emerald-200 transition">
+            Kaydet (Üye Ol)
+          </button>
+        </form>
+
+        <form id="forgot-form" class="hidden space-y-4">
+          <div class="text-center space-y-1 pb-1">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-2">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h2 class="text-base font-extrabold text-slate-900">Şifremi Unuttum</h2>
+            <p class="text-xs text-slate-500">Üye olurken girdiğin e-posta adresini yaz, şifre sıfırlama bağlantısını gönderelim.</p>
+          </div>
+
+          <div>
+            <label for="forgot-email" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kayıtlı E-posta Adresi</label>
+            <input type="email" id="forgot-email" required autocomplete="email" placeholder="ornek@eposta.com"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-indigo-200 transition">
+            Şifre Sıfırlama Maili Gönder
+          </button>
+
+          <button type="button" id="forgot-back-btn"
+            class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            ← Giriş Ekranına Dön
+          </button>
+        </form>
+
+        <div id="mail-preview-section" class="hidden space-y-4">
+          <div class="flex items-center gap-2 text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-xl px-3.5 py-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span class="text-xs font-bold">Şifre sıfırlama maili gönderildi</span>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden shadow-xs">
+            <div class="px-4 py-3 bg-white border-b border-slate-200/80 space-y-0.5">
+              <p class="text-[11px] text-slate-400 font-semibold">Gönderen: <span class="text-slate-700 font-bold">Bütçem &lt;destek@butcem.app&gt;</span></p>
+              <p class="text-[11px] text-slate-400 font-semibold">Alıcı: <span id="mail-preview-to" class="text-slate-700 font-bold">ornek@eposta.com</span></p>
+              <p class="text-xs font-extrabold text-slate-900 pt-1">Konu: Bütçem — Şifre Sıfırlama</p>
+            </div>
+            <div class="p-4 space-y-4 text-sm text-slate-700 leading-relaxed">
+              <p class="font-medium">
+                <strong class="text-slate-900">Bütçem'e hoş geldiniz.</strong> Şifrenizi unuttuğunuzu bildirmektesiniz. Sıfırlama yapmak için linke tıklayın.
+              </p>
+              <button type="button" id="mail-reset-link-btn"
+                class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                Şifremi Sıfırla (Linke Tıkla)
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+            Test modunda mail içeriği burada önizlenir; bulut sunucusu (Firebase) bağlandığında doğrudan kullanıcının gerçek e-posta kutusuna iletilir.
+          </p>
+
+          <button type="button" id="mail-preview-back-btn"
+            class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            ← Giriş Ekranına Dön
+          </button>
+        </div>
+
+        <form id="reset-password-form" class="hidden space-y-4">
+          <div class="text-center space-y-1 pb-1">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+              </svg>
+            </div>
+            <h2 class="text-base font-extrabold text-slate-900">Şifre Sıfırlama</h2>
+            <p class="text-xs text-slate-500">
+              <span id="reset-account-label" class="font-bold text-indigo-700">@kullanici</span> hesabı için yeni şifreni belirle.
+            </p>
+          </div>
+
+          <div>
+            <label for="reset-new-password" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Yeni Şifre</label>
+            <input type="password" id="reset-new-password" required autocomplete="new-password" placeholder="En az 4 karakter yeni şifre"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+          <div>
+            <label for="reset-confirm-password" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Yeni Şifreyi Tekrarla</label>
+            <input type="password" id="reset-confirm-password" required autocomplete="new-password" placeholder="Yeni şifreni tekrar gir"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-semibold text-slate-900 transition" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-emerald-200 transition">
+            Kaydet
+          </button>
+
+          <button type="button" id="reset-cancel-btn"
+            class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            İptal Et
+          </button>
+        </form>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 text-center">
+        <p class="text-[11px] font-bold tracking-wide text-slate-400">
+          By <button type="button" data-open-creator class="text-indigo-600 hover:underline font-bold cursor-pointer">oguzindala</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- 2. ANA UYGULAMA KABUĞU                             -->
+  <!-- ================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 safe-top">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <button type="button" id="brand-home-btn" class="flex items-center gap-2 text-left group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="hidden xs:block sm:block">
+            <span class="block text-base font-black text-slate-900 leading-tight">Bütçem</span>
+            <span id="header-user-badge" class="block text-[11px] font-semibold text-slate-500 leading-tight">@kullanici</span>
+          </div>
+        </button>
+
+        <nav class="flex items-center gap-1 sm:gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-tab="dashboard"
+            class="app-tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
+            </svg>
+            <span>Özet (Dashboard)</span>
+          </button>
+          <button type="button" data-tab="add"
+            class="app-tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Harcama Ekle</span>
+          </button>
+          <button type="button" data-tab="settings"
+            class="app-tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Ayarlar</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+      <!-- ======================================== -->
+      <!-- SEKME 1: DASHBOARD (ÖZET)                -->
+      <!-- ======================================== -->
+      <div id="tab-dashboard" class="space-y-5">
+
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="month-select" aria-label="Ay Seç"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none cursor-pointer">
+            </select>
+            <select id="year-select" aria-label="Yıl Seç"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none cursor-pointer">
+            </select>
+            <span id="period-summary-pill" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
+              0 işlem
+            </span>
+          </div>
+
+          <button type="button" id="open-compare-btn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Aya Göre Kıyasla
+          </button>
+        </section>
+
+        <button type="button" id="quick-add-expense-btn"
+          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-[0.995] text-white font-extrabold text-sm shadow-md shadow-indigo-200/80 flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+          </svg>
+          Yeni Harcama Ekle
+        </button>
+
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aylık Bütçe Özeti</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Harcanan, Kalan & Limit</h2>
+            </div>
+            <button type="button" id="edit-target-btn"
+              class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold border border-indigo-200/70 transition">
+              Limit Belirle
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <span class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Harcanan</span>
+              <p id="total-spent-display" class="text-base sm:text-xl font-black text-slate-900 mt-0.5 truncate">0 ₺</p>
+            </div>
+            <div id="target-remaining-box" class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+              <span id="target-remaining-label" class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-600">Kalan</span>
+              <p id="target-remaining-display" class="text-base sm:text-xl font-black text-emerald-700 mt-0.5 truncate">-</p>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-200/70">
+              <span class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-indigo-500">Limit</span>
+              <p id="target-limit-display" class="text-base sm:text-xl font-black text-indigo-700 mt-0.5 truncate">Yok</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="target-progress-bar" class="h-full rounded-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="target-status-text" class="text-slate-500">Bu ay için limit belirleyerek bütçeni takip edebilirsin.</span>
+              <span id="target-percent-text" class="text-slate-700">-</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">En Çok Harcanan Şeyler</h3>
+              <p class="text-[11px] text-slate-500">Seçili ayda başlığa göre en yüksek harcamalar</p>
+            </div>
+          </div>
+          <div id="top-items-container" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Kişi Bazlı Harcama Çubukları</h3>
+              <p id="limit-bars-subtitle" class="text-[11px] text-slate-500">Aylık harcama hedefine göre kişi bazlı dağılım</p>
+            </div>
+          </div>
+          <div id="person-limit-bars" class="space-y-3.5"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Başlıklara Göre Grafik</h3>
+              <p class="text-[11px] text-slate-500">Aynı başlıklar otomatik toplanır • Detay için üzerine gel</p>
+            </div>
+          </div>
+          <div id="candle-chart-container" class="w-full overflow-x-auto thin-scroll pb-2"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <button type="button" id="toggle-history-btn"
+            class="w-full px-5 py-4 flex items-center justify-between gap-3 hover:bg-slate-50 transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Harcama Geçmişi</h3>
+                <p id="history-toggle-subtitle" class="text-[11px] text-slate-500">Detayları ve arama kutusunu görmek için tıkla</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="history-count-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0</span>
+              <svg id="history-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+
+          <div id="history-panel" class="hidden border-t border-slate-100 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="history-search-input" placeholder="Başlık, içerik (örn: süt) veya kategori ara..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-medium text-slate-800 transition" />
+              </div>
+              <div id="history-person-filters" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
+            <div id="expense-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ======================================== -->
+      <!-- SEKME 2: HARCAMA EKLE / DÜZENLE          -->
+      <!-- ======================================== -->
+      <div id="tab-add" class="hidden space-y-6 max-w-2xl mx-auto">
+        <section class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 id="add-form-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Yeni Harcama Ekle</h2>
+              <p id="add-form-subtitle" class="text-xs sm:text-sm text-slate-500">Alışveriş başlığını ve aldığın ürünlerin içeriğini gir</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="cancel-edit-btn"
+                class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 border border-rose-200 transition">
+                İptal Et
+              </button>
+              <button type="button" id="back-to-dashboard-btn"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+                ← Özet
+              </button>
+            </div>
+          </div>
+
+          <form id="expense-form" class="space-y-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Harcamayı Yapan Kişi</label>
+              <input type="hidden" id="expense-person" required />
+              <div id="add-person-toggles" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label for="expense-desc" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Başlık (Alışverişin İsmi)</label>
+              <input type="text" id="expense-desc" required placeholder="Örn: Market, akaryakıt, Fatura, Kahve vs..."
+                class="mini-placeholder w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+            </div>
+
+            <div>
+              <label for="expense-details" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">İçerik (Neler Aldınız?) <span class="text-slate-400 normal-case font-medium">(İsteğe bağlı)</span></label>
+              <textarea id="expense-details" rows="2" placeholder=""
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium text-slate-800 transition resize-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="expense-amount" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tutar (₺)</label>
+                <input type="number" id="expense-amount" required min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"
+                  class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-extrabold text-slate-900 transition" />
+              </div>
+              <div>
+                <label for="expense-category" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kategori</label>
+                <select id="expense-category"
+                  class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 bg-white transition">
+                  <option value="Market">Market</option>
+                  <option value="Yeme-İçme">Yeme-İçme</option>
+                  <option value="Fatura & Ev">Fatura & Ev</option>
+                  <option value="Ulaşım & Yakıt">Ulaşım & Yakıt</option>
+                  <option value="Giyim & Alışveriş">Giyim & Alışveriş</option>
+                  <option value="Sağlık">Sağlık</option>
+                  <option value="Eğlence">Eğlence</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center pt-1">
+              <label for="expense-date" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 text-center">Tarih</label>
+              <input type="date" id="expense-date" min="2026-01-01" max="2050-12-31" required
+                class="w-44 px-3 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs font-semibold text-slate-900 text-center transition" />
+            </div>
+
+            <button type="submit" id="expense-submit-btn"
+              class="w-full py-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-indigo-200 transition">
+              Harcamayı Kaydet
+            </button>
+          </form>
+        </section>
+
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Son Eklenen Harcamalar</h3>
+            <span class="text-[11px] font-semibold text-slate-400">Son 5 kayıt</span>
+          </div>
+          <div id="recent-expenses-list" class="divide-y divide-slate-100"></div>
+        </section>
+      </div>
+
+      <!-- ======================================== -->
+      <!-- SEKME 3: AYA GÖRE KIYASLA                -->
+      <!-- ======================================== -->
+      <div id="tab-compare" class="hidden space-y-5">
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" id="compare-back-btn"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 transition">
+              ← Özet
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900">Aylık Karşılaştırma</h2>
+              <p class="text-[11px] text-slate-500">Yıllık harcama, limit ve tasarruf performansı</p>
+            </div>
+          </div>
+          <select id="compare-year-select" aria-label="Karşılaştırma Yılı"
+            class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none cursor-pointer">
+          </select>
+        </section>
+
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">En Çok Harcama</span>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700" id="compare-max-month">-</span>
+            </div>
+            <div id="compare-max-details" class="space-y-1 text-xs pt-0.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">En Az Harcama</span>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700" id="compare-min-month">-</span>
+            </div>
+            <div id="compare-min-details" class="space-y-1 text-xs pt-0.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-indigo-200/80 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Yıllık Bütçe Özeti</span>
+              <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full" id="compare-year-avg">Tasarruf: -</span>
+            </div>
+            <div id="compare-year-details" class="space-y-1 text-xs pt-0.5"></div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+          <div class="mb-3.5">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Aylar: Harcama & Kalan</h3>
+            <p class="text-[11px] text-slate-500">Her ayın limiti, toplam harcaması ve kalan/aşım tutarı (detay için aya tıkla)</p>
+          </div>
+          <div id="compare-month-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Aylara Göre Bütçe Performansı (Harcanan & Kalan)</h3>
+              <p class="text-[11px] text-slate-500">Sol: Harcanan • Sağ: Kalan (Tasarruf) • Altta: Kalan Net Kar / Sapma ve Tasarruf Oranı (%)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-600">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>Harcanan</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Kalan (Tasarruf)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Bütçe Aşımı</span>
+            </div>
+          </div>
+          <div id="compare-chart-container" class="w-full overflow-x-auto thin-scroll pb-1"></div>
+        </section>
+      </div>
+
+      <!-- ======================================== -->
+      <!-- SEKME 4: AYARLAR                         -->
+      <!-- ======================================== -->
+      <div id="tab-settings" class="hidden space-y-5 max-w-2xl mx-auto">
+        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Kişi Yönetimi</h2>
+            <p class="text-xs text-slate-500">Harcama yapan kişileri ekle veya isimlerini düzenle</p>
+          </div>
+
+          <form id="add-person-form" class="flex gap-2">
+            <input type="text" id="new-person-name" maxlength="24" placeholder="Yeni kişi adı (örn: Oğuz, Müge...)"
+              class="mini-placeholder flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold text-slate-900 transition" />
+            <button type="submit" id="add-person-btn"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition shrink-0">
+              + Kişi Ekle
+            </button>
+          </form>
+
+          <div id="settings-people-list" class="space-y-2.5 pt-1"></div>
+        </section>
+
+        <section class="bg-gradient-to-br from-indigo-50 to-violet-50/70 rounded-2xl p-5 sm:p-6 border border-indigo-200/80 shadow-sm space-y-3.5">
+          <div>
+            <h3 class="text-base font-extrabold text-indigo-950">iPhone & Android'e İndir / Paylaş</h3>
+            <p class="text-xs text-indigo-800/80 mt-0.5 leading-relaxed">
+              iPhone'da <strong>Safari → Paylaş → Ana Ekrana Ekle</strong> diyerek tam ekran uygulama olarak kurabilir, aşağıdaki butonla linki yakın arkadaşlarına gönderebilirsin.
+            </p>
+          </div>
+          <button type="button" id="share-app-btn"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            Uygulama Linkini Arkadaşlarınla Paylaş
+          </button>
+        </section>
+
+        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900">Hesap & Oturum</h3>
+
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div>
+              <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Kayıtlı Kurtarma E-postası</p>
+              <p id="settings-email-display" class="text-sm font-bold text-slate-800 mt-0.5">-</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Şifre Kurtarma</span>
+          </div>
+
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div>
+              <p class="text-sm font-bold text-slate-800">Otomatik Giriş</p>
+              <p class="text-xs text-slate-500">Programı her açtığında direkt Özet açılsın</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="settings-auto-login" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:ring-2 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+          <button type="button" id="delete-account-btn"
+            class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm transition">
+            Hesap Sil
+          </button>
+
+          <button type="button" id="logout-btn"
+            class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm border border-slate-200 transition">
+            Oturumu Kapat (Çıkış Yap)
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <footer class="py-5 safe-bottom text-center border-t border-slate-200/70 bg-white/60 mt-8">
+      <p class="text-xs font-bold tracking-wide text-slate-400">
+        By <button type="button" data-open-creator class="text-indigo-600 hover:underline font-bold cursor-pointer">oguzindala</button>
+      </p>
+    </footer>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- 2B. GITHUB YÜKLEME REHBERİ MODALI                   -->
+  <!-- ================================================== -->
+  <div id="github-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[88vh] overflow-y-auto thin-scroll">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">GitHub Pages</span>
+          <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1">index.html'i GitHub'a Yükleme Rehberi</h3>
+        </div>
+        <button type="button" id="close-github-guide-btn"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition shrink-0">
+          Kapat
+        </button>
+      </div>
+
+      <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed list-decimal list-inside">
+        <li><strong>Dosyayı İndir:</strong> Bu <code class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-900">index.html</code> dosyasını bilgisayarında bir klasöre kaydet.</li>
+        <li><strong>Yeni Repo Aç:</strong> GitHub'a gir, sağ üstten <strong>+ → New repository</strong> de, depo adını örneğin <code class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-900">butcem</code> yap ve <strong>Create repository</strong>'ye bas.</li>
+        <li><strong>index.html Yükle:</strong> <strong>uploading an existing file</strong> linkine tıkla, <code class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-900">index.html</code> dosyasını bırak ve <strong>Commit changes</strong> de.</li>
+        <li><strong>Canlı Linki Aç:</strong> Repo içinde <strong>Settings → Pages</strong> bölümüne gir, Branch kısmında <strong>main</strong> ve <strong>/ (root)</strong> seçip <strong>Save</strong>'e bas. Birkaç dakika içinde <code class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-indigo-700">https://kullanici.github.io/butcem/</code> linkin hazır olur.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- 3. MODALLAR & YÜZEN BİLEŞENLER                     -->
+  <!-- ================================================== -->
+
+  <div id="target-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Aylık Harcama Hedefi</h3>
+        <p id="target-modal-period" class="text-xs text-slate-500 mt-0.5">Seçili ay için hedef tutarı belirle</p>
+      </div>
+      <form id="target-form" class="space-y-4">
+        <div>
+          <label for="target-input" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Hedef Tutar (₺)</label>
+          <input type="number" id="target-input" min="0" step="50" inputmode="decimal" placeholder="Örn: 15000 (0 = Hedefi kaldır)"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-base font-extrabold text-slate-900" />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="target-cancel-btn"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+            İptal
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white shadow-sm transition">
+            Kaydet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Harcamayı Sil</h3>
+          <p class="text-xs text-slate-500 mt-1">Bu harcama kaydını kalıcı olarak silmek istediğine emin misin</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="delete-cancel-btn"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+          Vazgeç
+        </button>
+        <button type="button" id="delete-confirm-btn"
+          class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white shadow-sm transition">
+          Evet, Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="account-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Hesap Sil</h3>
+          <p class="text-xs font-bold text-slate-700 mt-1">Hesabın silinirse tüm veriler kaybolacaktır emin misin?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="account-delete-no-btn"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+          Hayır
+        </button>
+        <button type="button" id="account-delete-yes-btn"
+          class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white shadow-sm transition">
+          Evet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="candle-floating-tooltip"
+    class="hidden fixed z-50 pointer-events-none bg-slate-900/95 text-white text-[11px] rounded-xl px-3.5 py-2.5 shadow-xl border border-white/10 max-w-[260px]">
+  </div>
+
+  <div id="toast-box"
+    class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-5 py-3.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-extrabold text-white text-center max-w-[85vw] transition-all duration-200">
+  </div>
+
+  <!-- Üretici Kartı Modalı -->
+  <div id="creator-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl p-6 sm:p-7 text-slate-200 shadow-2xl border border-slate-700/80 space-y-5"
+      style="background: linear-gradient(155deg, #0f172a 0%, #162032 60%, #0f172a 100%);">
+      <div class="space-y-1">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h3 class="text-2xl font-black tracking-tight text-white leading-none">Oğuz İLİŞE</h3>
+          <div class="flex flex-col items-start gap-1">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-sky-500/15 text-sky-300 border border-sky-400/35">
+              ✦ APP CREATOR
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-violet-500/15 text-violet-300 border border-violet-400/35">
+              ◆ DEVELOPER
+            </span>
+          </div>
+        </div>
+        <p class="text-xs font-extrabold tracking-wider uppercase text-slate-300 pt-1">BY OGUZINDALA</p>
+        <p class="text-[11px] font-semibold tracking-wider uppercase text-slate-400">IDEAS INTO DIGITAL PRODUCTS</p>
+      </div>
+
+      <div class="border-t border-slate-700/80 pt-4 space-y-3 text-sm text-slate-200 leading-relaxed">
+        <p>
+          Bütçem uygulamasını günlük harcamaları sade, hızlı ve kontrol edilebilir şekilde takip etmek için tasarlanmıştır. İstek, öneri veya hata bildirimleri için ulaşabilirsiniz.
+        </p>
+        <p class="text-xs sm:text-sm font-bold text-slate-200">
+          İletişim: <a href="mailto:oguzilisee@gmail.com" class="text-sky-400 hover:underline font-extrabold">oguzilisee@gmail.com</a>
+        </p>
+        <p class="text-xs font-medium text-slate-400 pt-0.5">
+          Sürüm v1.2 · © 2026 OGUZINDALA
+        </p>
+      </div>
+
+      <div class="pt-1 flex justify-end">
+        <button type="button" id="close-creator-modal"
+          class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-600/70 transition">
+          Kapat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS_TR = [
+      "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+      "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+    ];
+
+    const PERSON_PALETTE = [
+      { bar: "from-indigo-500 to-blue-600", badge: "bg-indigo-100 text-indigo-800 border-indigo-200", dot: "bg-indigo-500" },
+      { bar: "from-pink-500 to-fuchsia-600", badge: "bg-pink-100 text-pink-800 border-pink-200", dot: "bg-pink-500" },
+      { bar: "from-emerald-500 to-teal-600", badge: "bg-emerald-100 text-emerald-800 border-emerald-200", dot: "bg-emerald-500" },
+      { bar: "from-amber-500 to-orange-600", badge: "bg-amber-100 text-amber-800 border-amber-200", dot: "bg-amber-500" },
+      { bar: "from-violet-500 to-purple-600", badge: "bg-violet-100 text-violet-800 border-violet-200", dot: "bg-violet-500" },
+      { bar: "from-cyan-500 to-sky-600", badge: "bg-cyan-100 text-cyan-800 border-cyan-200", dot: "bg-cyan-500" },
+      { bar: "from-rose-500 to-red-600", badge: "bg-rose-100 text-rose-800 border-rose-200", dot: "bg-rose-500" },
+      { bar: "from-lime-500 to-green-600", badge: "bg-lime-100 text-lime-800 border-lime-200", dot: "bg-lime-500" },
+      { bar: "from-fuchsia-500 to-purple-600", badge: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200", dot: "bg-fuchsia-500" },
+      { bar: "from-slate-600 to-slate-800", badge: "bg-slate-200 text-slate-800 border-slate-300", dot: "bg-slate-600" }
+    ];
+
+    const CANDLE_COLORS = [
+      { bar: "from-indigo-500 to-violet-600", wick: "bg-indigo-400" },
+      { bar: "from-rose-500 to-pink-600", wick: "bg-rose-400" },
+      { bar: "from-emerald-500 to-teal-600", wick: "bg-emerald-400" },
+      { bar: "from-amber-500 to-orange-500", wick: "bg-amber-400" },
+      { bar: "from-sky-500 to-blue-600", wick: "bg-sky-400" },
+      { bar: "from-fuchsia-500 to-purple-600", wick: "bg-fuchsia-400" }
+    ];
+
+    const STORAGE_USERS_KEY = "butcem_users_v3";
+    const STORAGE_AUTO_USER_KEY = "butcem_auto_user_v3";
+    const STORAGE_SAVED_USERNAME_KEY = "butcem_saved_username_v3";
+    const getUserExpensesKey = (u) => `butcem_expenses_v3_${u}`;
+    const getUserTargetsKey = (u) => `butcem_targets_v3_${u}`;
+
+    const now = new Date();
+    let currentUserKey = null;
+    let currentUserObj = null;
+    let allExpenses = [];
+    let monthlyTargets = {};
+
+    let activeTab = "dashboard";
+    let selectedYear = Math.max(2026, Math.min(2050, now.getFullYear()));
+    let selectedMonth = now.getMonth();
+    let compareYear = selectedYear;
+    let filterPersonId = "all";
+    let searchQuery = "";
+    let isHistoryOpen = false;
+    let pendingDeleteId = null;
+    let editingExpenseId = null;
+    let pendingResetUserKey = null;
+    let currentCandleItems = [];
+    let currentCompareStats = [];
+    let toastTimer = null;
+
+    const authScreen = document.getElementById("auth-screen");
+    const appShell = document.getElementById("app-shell");
+    const authTabsBar = document.getElementById("auth-tabs-bar");
+    const authTabLogin = document.getElementById("auth-tab-login");
+    const authTabRegister = document.getElementById("auth-tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const forgotForm = document.getElementById("forgot-form");
+    const mailPreviewSection = document.getElementById("mail-preview-section");
+    const resetPasswordForm = document.getElementById("reset-password-form");
+
+    const loginUsernameInput = document.getElementById("login-username");
+    const loginPasswordInput = document.getElementById("login-password");
+    const loginRememberInput = document.getElementById("login-remember");
+    const openForgotBtn = document.getElementById("open-forgot-btn");
+
+    const regUsernameInput = document.getElementById("reg-username");
+    const regEmailInput = document.getElementById("reg-email");
+    const regPasswordInput = document.getElementById("reg-password");
+    const regPasswordConfirmInput = document.getElementById("reg-password-confirm");
+
+    const forgotEmailInput = document.getElementById("forgot-email");
+    const forgotBackBtn = document.getElementById("forgot-back-btn");
+    const mailPreviewTo = document.getElementById("mail-preview-to");
+    const mailResetLinkBtn = document.getElementById("mail-reset-link-btn");
+    const mailPreviewBackBtn = document.getElementById("mail-preview-back-btn");
+    const resetAccountLabel = document.getElementById("reset-account-label");
+    const resetNewPasswordInput = document.getElementById("reset-new-password");
+    const resetConfirmPasswordInput = document.getElementById("reset-confirm-password");
+    const resetCancelBtn = document.getElementById("reset-cancel-btn");
+
+    const brandHomeBtn = document.getElementById("brand-home-btn");
+    const headerUserBadge = document.getElementById("header-user-badge");
+    const tabBtns = document.querySelectorAll(".app-tab-btn");
+    const tabDashboard = document.getElementById("tab-dashboard");
+    const tabAdd = document.getElementById("tab-add");
+    const tabCompare = document.getElementById("tab-compare");
+    const tabSettings = document.getElementById("tab-settings");
+
+    const monthSelect = document.getElementById("month-select");
+    const yearSelect = document.getElementById("year-select");
+    const periodSummaryPill = document.getElementById("period-summary-pill");
+    const openCompareBtn = document.getElementById("open-compare-btn");
+    const quickAddExpenseBtn = document.getElementById("quick-add-expense-btn");
+    const totalSpentDisplay = document.getElementById("total-spent-display");
+    const targetRemainingBox = document.getElementById("target-remaining-box");
+    const targetRemainingLabel = document.getElementById("target-remaining-label");
+    const targetRemainingDisplay = document.getElementById("target-remaining-display");
+    const targetLimitDisplay = document.getElementById("target-limit-display");
+    const editTargetBtn = document.getElementById("edit-target-btn");
+    const targetProgressBar = document.getElementById("target-progress-bar");
+    const targetStatusText = document.getElementById("target-status-text");
+    const targetPercentText = document.getElementById("target-percent-text");
+    const topItemsContainer = document.getElementById("top-items-container");
+    const limitBarsSubtitle = document.getElementById("limit-bars-subtitle");
+    const personLimitBars = document.getElementById("person-limit-bars");
+    const candleChartContainer = document.getElementById("candle-chart-container");
+
+    const toggleHistoryBtn = document.getElementById("toggle-history-btn");
+    const historyToggleSubtitle = document.getElementById("history-toggle-subtitle");
+    const historyCountBadge = document.getElementById("history-count-badge");
+    const historyChevron = document.getElementById("history-chevron");
+    const historyPanel = document.getElementById("history-panel");
+    const historySearchInput = document.getElementById("history-search-input");
+    const historyPersonFilters = document.getElementById("history-person-filters");
+    const expenseListEl = document.getElementById("expense-list");
+
+    const addFormTitle = document.getElementById("add-form-title");
+    const addFormSubtitle = document.getElementById("add-form-subtitle");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const backToDashboardBtn = document.getElementById("back-to-dashboard-btn");
+    const expenseForm = document.getElementById("expense-form");
+    const expensePersonInput = document.getElementById("expense-person");
+    const addPersonToggles = document.getElementById("add-person-toggles");
+    const expenseDescInput = document.getElementById("expense-desc");
+    const expenseDetailsInput = document.getElementById("expense-details");
+    const expenseAmountInput = document.getElementById("expense-amount");
+    const expenseCategoryInput = document.getElementById("expense-category");
+    const expenseDateInput = document.getElementById("expense-date");
+    const expenseSubmitBtn = document.getElementById("expense-submit-btn");
+    const recentExpensesList = document.getElementById("recent-expenses-list");
+
+    const compareBackBtn = document.getElementById("compare-back-btn");
+    const compareYearSelect = document.getElementById("compare-year-select");
+    const compareMaxMonth = document.getElementById("compare-max-month");
+    const compareMaxDetails = document.getElementById("compare-max-details");
+    const compareMinMonth = document.getElementById("compare-min-month");
+    const compareMinDetails = document.getElementById("compare-min-details");
+    const compareYearAvg = document.getElementById("compare-year-avg");
+    const compareYearDetails = document.getElementById("compare-year-details");
+    const compareMonthGrid = document.getElementById("compare-month-grid");
+    const compareChartContainer = document.getElementById("compare-chart-container");
+
+    const addPersonForm = document.getElementById("add-person-form");
+    const newPersonNameInput = document.getElementById("new-person-name");
+    const settingsPeopleList = document.getElementById("settings-people-list");
+    const shareAppBtn = document.getElementById("share-app-btn");
+    const settingsEmailDisplay = document.getElementById("settings-email-display");
+    const settingsAutoLogin = document.getElementById("settings-auto-login");
+    const deleteAccountBtn = document.getElementById("delete-account-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const targetModal = document.getElementById("target-modal");
+    const targetModalPeriod = document.getElementById("target-modal-period");
+    const targetForm = document.getElementById("target-form");
+    const targetInput = document.getElementById("target-input");
+    const targetCancelBtn = document.getElementById("target-cancel-btn");
+    const deleteModal = document.getElementById("delete-modal");
+    const deleteCancelBtn = document.getElementById("delete-cancel-btn");
+    const deleteConfirmBtn = document.getElementById("delete-confirm-btn");
+    const accountDeleteModal = document.getElementById("account-delete-modal");
+    const accountDeleteYesBtn = document.getElementById("account-delete-yes-btn");
+    const accountDeleteNoBtn = document.getElementById("account-delete-no-btn");
+    const creatorModal = document.getElementById("creator-modal");
+    const closeCreatorModalBtn = document.getElementById("close-creator-modal");
+    const githubGuideModal = document.getElementById("github-guide-modal");
+    const closeGithubGuideBtn = document.getElementById("close-github-guide-btn");
+    const candleFloatingTooltip = document.getElementById("candle-floating-tooltip");
+    const toastBox = document.getElementById("toast-box");
+
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw !== null ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function saveToStorage(key, value) {
+      try {
+        if (value === null || value === undefined) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, JSON.stringify(value));
+        }
+      } catch (err) {
+        console.error("Depolama hatası:", err);
+      }
+    }
+
+    function showToast(message, type = "success") {
+      clearTimeout(toastTimer);
+      toastBox.textContent = String(message || "").replace(/!/g, "");
+      toastBox.className = `fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-5 py-3.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-extrabold text-white text-center max-w-[85vw] transition-all duration-200 ${
+        type === "error" ? "bg-rose-600" : "bg-indigo-600"
+      }`;
+      toastBox.classList.remove("hidden");
+      toastTimer = setTimeout(() => {
+        toastBox.classList.add("hidden");
+      }, 2600);
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatTRY(amount) {
+      const num = Number(amount) || 0;
+      return new Intl.NumberFormat("tr-TR", {
+        minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      }).format(num) + " ₺";
+    }
+
+    function formatCompactTRY(amount) {
+      const num = Math.abs(Number(amount) || 0);
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M₺";
+      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "k₺";
+      return Math.round(num) + "₺";
+    }
+
+    function getTodayISO() {
+      const y = String(selectedYear).padStart(4, "0");
+      const m = String(selectedMonth + 1).padStart(2, "0");
+      const maxDay = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+      const day = String(Math.min(now.getDate(), maxDay)).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getMonthKey(year, monthIdx) {
+      return `${year}-${String(monthIdx + 1).padStart(2, "0")}`;
+    }
+
+    function formatDateTR(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const mIdx = Number(parts[1]) - 1;
+      return `${Number(parts[2])} ${MONTHS_TR[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    function getPeople() {
+      if (!currentUserObj || !Array.isArray(currentUserObj.people) || currentUserObj.people.length === 0) {
+        return [{ id: "p_default", name: currentUserObj ? currentUserObj.displayName : "Ben", colorIdx: 0 }];
+      }
+      return currentUserObj.people;
+    }
+
+    function getPersonById(id) {
+      return getPeople().find((p) => p.id === id) || null;
+    }
+
+    function getPersonPalette(personObj) {
+      const idx = personObj && typeof personObj.colorIdx === "number" ? personObj.colorIdx : 0;
+      return PERSON_PALETTE[idx % PERSON_PALETTE.length];
+    }
+
+    function persistCurrentUser() {
+      if (!currentUserKey || !currentUserObj) return;
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      users[currentUserKey] = currentUserObj;
+      saveToStorage(STORAGE_USERS_KEY, users);
+    }
+
+    function switchAuthMode(mode) {
+      const showTopTabs = mode === "login" || mode === "register";
+      authTabsBar.classList.toggle("hidden", !showTopTabs);
+
+      loginForm.classList.toggle("hidden", mode !== "login");
+      registerForm.classList.toggle("hidden", mode !== "register");
+      forgotForm.classList.toggle("hidden", mode !== "forgot");
+      mailPreviewSection.classList.toggle("hidden", mode !== "mail-preview");
+      resetPasswordForm.classList.toggle("hidden", mode !== "reset");
+
+      authTabLogin.className = mode === "login"
+        ? "py-2.5 rounded-lg text-xs font-extrabold transition bg-white text-indigo-700 shadow-sm"
+        : "py-2.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900";
+      authTabRegister.className = mode === "register"
+        ? "py-2.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-700 shadow-sm"
+        : "py-2.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900";
+    }
+
+    function enterApp(userKey) {
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      if (!users[userKey]) return;
+
+      currentUserKey = userKey;
+      currentUserObj = users[userKey];
+      if (!Array.isArray(currentUserObj.people) || currentUserObj.people.length === 0) {
+        currentUserObj.people = [{ id: "p_" + Date.now(), name: currentUserObj.displayName, colorIdx: 0 }];
+        persistCurrentUser();
+      }
+
+      allExpenses = loadFromStorage(getUserExpensesKey(userKey), []);
+      monthlyTargets = loadFromStorage(getUserTargetsKey(userKey), {});
+
+      headerUserBadge.textContent = `@${currentUserObj.displayName}`;
+      settingsEmailDisplay.textContent = currentUserObj.email || "Belirtilmedi";
+      const autoUser = loadFromStorage(STORAGE_AUTO_USER_KEY, null);
+      settingsAutoLogin.checked = autoUser === userKey;
+
+      authScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+
+      initPeriodSelectors();
+      expenseDateInput.value = getTodayISO();
+      cancelEditExpense(true);
+      switchAppTab("dashboard");
+      renderAll();
+    }
+
+    function logoutUser() {
+      const savedUsername = currentUserObj
+        ? currentUserObj.displayName
+        : loadFromStorage(STORAGE_SAVED_USERNAME_KEY, "");
+      saveToStorage(STORAGE_AUTO_USER_KEY, null);
+      currentUserKey = null;
+      currentUserObj = null;
+      allExpenses = [];
+      monthlyTargets = {};
+      editingExpenseId = null;
+
+      appShell.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+      if (savedUsername) {
+        loginUsernameInput.value = savedUsername;
+        loginRememberInput.checked = true;
+      }
+      loginPasswordInput.value = "";
+      switchAuthMode("login");
+      showToast("Oturum kapatıldı");
+    }
+
+    function deleteCurrentAccount() {
+      if (!currentUserKey) return;
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      const oldName = currentUserObj ? currentUserObj.displayName : "";
+
+      delete users[currentUserKey];
+      saveToStorage(STORAGE_USERS_KEY, users);
+      saveToStorage(getUserExpensesKey(currentUserKey), null);
+      saveToStorage(getUserTargetsKey(currentUserKey), null);
+
+      if (loadFromStorage(STORAGE_AUTO_USER_KEY, null) === currentUserKey) {
+        saveToStorage(STORAGE_AUTO_USER_KEY, null);
+      }
+
+      const persistedName = loadFromStorage(STORAGE_SAVED_USERNAME_KEY, "");
+      if (persistedName && oldName && persistedName.toLocaleLowerCase("tr-TR") === oldName.toLocaleLowerCase("tr-TR")) {
+        saveToStorage(STORAGE_SAVED_USERNAME_KEY, null);
+      }
+
+      currentUserKey = null;
+      currentUserObj = null;
+      allExpenses = [];
+      monthlyTargets = {};
+      editingExpenseId = null;
+
+      accountDeleteModal.classList.add("hidden");
+      appShell.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+      loginUsernameInput.value = "";
+      loginPasswordInput.value = "";
+      loginRememberInput.checked = false;
+      switchAuthMode("login");
+      showToast("Hesap silindi");
+    }
+
+    function initPeriodSelectors() {
+      monthSelect.innerHTML = MONTHS_TR.map((m, idx) =>
+        `<option value="${idx}" ${idx === selectedMonth ? "selected" : ""}>${m}</option>`
+      ).join("");
+
+      const years = new Set([selectedYear, compareYear]);
+      for (let y = 2026; y <= 2050; y++) years.add(y);
+      allExpenses.forEach((e) => {
+        if (e.date) {
+          const y = Number(e.date.split("-")[0]);
+          if (y) years.add(y);
+        }
+      });
+
+      const sortedYears = [...years].sort((a, b) => a - b);
+      yearSelect.innerHTML = sortedYears.map((y) =>
+        `<option value="${y}" ${y === selectedYear ? "selected" : ""}>${y}</option>`
+      ).join("");
+      compareYearSelect.innerHTML = sortedYears.map((y) =>
+        `<option value="${y}" ${y === compareYear ? "selected" : ""}>${y}</option>`
+      ).join("");
+    }
+
+    function switchAppTab(tabName) {
+      activeTab = tabName;
+      hideCandleTooltip();
+
+      tabDashboard.classList.toggle("hidden", tabName !== "dashboard");
+      tabAdd.classList.toggle("hidden", tabName !== "add");
+      tabCompare.classList.toggle("hidden", tabName !== "compare");
+      tabSettings.classList.toggle("hidden", tabName !== "settings");
+
+      tabBtns.forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? "app-tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition bg-white text-indigo-700 shadow-sm"
+          : "app-tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900";
+      });
+
+      if (tabName === "dashboard") renderDashboard();
+      if (tabName === "add") {
+        renderAddPersonToggles();
+        renderRecentExpenses();
+      }
+      if (tabName === "compare") renderCompareView();
+      if (tabName === "settings") renderSettingsPeople();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderAddPersonToggles();
+      renderRecentExpenses();
+      renderSettingsPeople();
+      if (activeTab === "compare") renderCompareView();
+    }
+
+    function getFilteredMonthExpenses() {
+      const prefix = getMonthKey(selectedYear, selectedMonth);
+      return allExpenses
+        .filter((e) => e.date && e.date.startsWith(prefix))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function groupByTitle(expenses) {
+      const map = new Map();
+      expenses.forEach((exp) => {
+        const rawTitle = (exp.description || "Diğer").trim();
+        const key = rawTitle.toLocaleLowerCase("tr-TR");
+        const pObj = getPersonById(exp.person);
+        const pName = pObj ? pObj.name : (exp.personName || "Kişi");
+        const amt = Number(exp.amount) || 0;
+
+        if (!map.has(key)) {
+          map.set(key, { title: rawTitle, total: 0, count: 0, byPerson: {} });
+        }
+        const entry = map.get(key);
+        entry.total += amt;
+        entry.count += 1;
+        entry.byPerson[pName] = (entry.byPerson[pName] || 0) + amt;
+      });
+      return [...map.values()].sort((a, b) => b.total - a.total);
+    }
+
+    function renderDashboard() {
+      const monthExpenses = getFilteredMonthExpenses();
+      const totalSpent = monthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const periodKey = getMonthKey(selectedYear, selectedMonth);
+      const target = Number(monthlyTargets[periodKey]) > 0 ? Number(monthlyTargets[periodKey]) : 0;
+
+      periodSummaryPill.textContent = `${monthExpenses.length} işlem`;
+      totalSpentDisplay.textContent = formatTRY(totalSpent);
+
+      if (target > 0) {
+        const pct = Math.round((totalSpent / target) * 100);
+        const clampedPct = Math.min(100, pct);
+        const diff = target - totalSpent;
+
+        targetLimitDisplay.textContent = formatTRY(target);
+        editTargetBtn.textContent = "Limiti Düzenle";
+        targetProgressBar.style.width = `${clampedPct}%`;
+        targetPercentText.textContent = `%${pct}`;
+
+        if (diff < 0) {
+          targetRemainingBox.className = "p-3 rounded-xl bg-rose-50/70 border border-rose-200/80";
+          targetRemainingLabel.textContent = "Aşım";
+          targetRemainingLabel.className = "block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-600";
+          targetRemainingDisplay.textContent = `-${formatTRY(Math.abs(diff))}`;
+          targetRemainingDisplay.className = "text-base sm:text-xl font-black text-rose-700 mt-0.5 truncate";
+
+          targetProgressBar.className = "h-full rounded-full bg-rose-500 transition-all duration-500";
+          targetStatusText.textContent = `Limit ${formatTRY(Math.abs(diff))} aşıldı`;
+          targetStatusText.className = "text-rose-600 font-extrabold";
+        } else if (pct >= 80) {
+          targetRemainingBox.className = "p-3 rounded-xl bg-amber-50/70 border border-amber-200/80";
+          targetRemainingLabel.textContent = "Kalan";
+          targetRemainingLabel.className = "block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-600";
+          targetRemainingDisplay.textContent = formatTRY(diff);
+          targetRemainingDisplay.className = "text-base sm:text-xl font-black text-amber-700 mt-0.5 truncate";
+
+          targetProgressBar.className = "h-full rounded-full bg-amber-500 transition-all duration-500";
+          targetStatusText.textContent = `Limite ${formatTRY(diff)} kaldı (yaklaşıyorsun)`;
+          targetStatusText.className = "text-amber-600 font-bold";
+        } else {
+          targetRemainingBox.className = "p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70";
+          targetRemainingLabel.textContent = "Kalan";
+          targetRemainingLabel.className = "block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-600";
+          targetRemainingDisplay.textContent = formatTRY(diff);
+          targetRemainingDisplay.className = "text-base sm:text-xl font-black text-emerald-700 mt-0.5 truncate";
+
+          targetProgressBar.className = "h-full rounded-full bg-emerald-500 transition-all duration-500";
+          targetStatusText.textContent = `Limite ${formatTRY(diff)} kaldı`;
+          targetStatusText.className = "text-emerald-600 font-bold";
+        }
+      } else {
+        targetLimitDisplay.textContent = "Yok";
+        targetRemainingBox.className = "p-3 rounded-xl bg-slate-50 border border-slate-200/70";
+        targetRemainingLabel.textContent = "Kalan";
+        targetRemainingLabel.className = "block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400";
+        targetRemainingDisplay.textContent = "-";
+        targetRemainingDisplay.className = "text-base sm:text-xl font-black text-slate-400 mt-0.5 truncate";
+
+        editTargetBtn.textContent = "Limit Belirle";
+        targetProgressBar.style.width = "0%";
+        targetProgressBar.className = "h-full rounded-full bg-slate-300 transition-all duration-500";
+        targetStatusText.textContent = "Bu ay için limit belirleyerek bütçeni takip edebilirsin.";
+        targetStatusText.className = "text-slate-500 font-medium";
+        targetPercentText.textContent = "-";
+      }
+
+      const grouped = groupByTitle(monthExpenses);
+      renderTopItems(grouped, totalSpent);
+      renderLimitBars(monthExpenses, target, totalSpent);
+      renderCandleChart(grouped);
+      renderHistoryFilters();
+      renderExpenseList(monthExpenses);
+    }
+
+    function renderTopItems(grouped, totalSpent) {
+      if (grouped.length === 0) {
+        topItemsContainer.innerHTML = `
+          <div class="col-span-2 sm:col-span-4 py-6 text-center text-xs text-slate-400 font-medium bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            Bu ay henüz harcama girilmedi.
+          </div>
+        `;
+        return;
+      }
+
+      const top4 = grouped.slice(0, 4);
+      topItemsContainer.innerHTML = top4.map((item) => {
+        const share = totalSpent > 0 ? Math.round((item.total / totalSpent) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <p class="text-xs font-extrabold text-slate-800 truncate" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</p>
+              <span class="text-[10px] font-bold text-slate-400 shrink-0">%${share}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-1 pt-0.5">
+              <span class="text-sm font-black text-slate-900">${formatTRY(item.total)}</span>
+              <span class="text-[10px] font-semibold text-slate-400">${item.count}x</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLimitBars(monthExpenses, target, totalSpent) {
+      const people = getPeople();
+      limitBarsSubtitle.textContent = target > 0
+        ? `Aylık ${formatTRY(target)} hedefine göre kişi bazlı harcama oranları`
+        : "Toplam harcamaya göre kişi bazlı dağılım (hedef belirlenince limite göre uzar)";
+
+      const totalsMap = {};
+      people.forEach((p) => { totalsMap[p.id] = 0; });
+      monthExpenses.forEach((e) => {
+        const pid = e.person;
+        totalsMap[pid] = (totalsMap[pid] || 0) + (Number(e.amount) || 0);
+      });
+
+      const denominator = target > 0 ? target : Math.max(totalSpent, 1);
+
+      personLimitBars.innerHTML = people.map((p) => {
+        const spent = totalsMap[p.id] || 0;
+        const pct = totalSpent === 0 && target === 0 ? 0 : Math.round((spent / denominator) * 100);
+        const barWidth = Math.min(100, pct);
+        const palette = getPersonPalette(p);
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full ${palette.dot} shrink-0"></span>
+                <span class="font-extrabold text-slate-800 truncate">${escapeHTML(p.name)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-black text-slate-900">${formatTRY(spent)}</span>
+                <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">%${pct}</span>
+              </div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r ${palette.bar} transition-all duration-500" style="width: ${barWidth}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCandleChart(grouped) {
+      currentCandleItems = grouped;
+      if (grouped.length === 0) {
+        candleChartContainer.innerHTML = `
+          <div class="py-10 text-center text-xs text-slate-400 font-medium bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            Harcama eklediğinde başlıklar burada grafik halinde karşılaştırılacak.
+          </div>
+        `;
+        return;
+      }
+
+      const maxVal = Math.max(...grouped.map((g) => g.total), 1);
+
+      candleChartContainer.innerHTML = `
+        <div class="flex items-end gap-3 sm:gap-3.5 pt-4 pb-2 px-2 min-w-max border-b border-slate-200">
+          ${grouped.map((item, idx) => {
+            const color = CANDLE_COLORS[idx % CANDLE_COLORS.length];
+            const barH = Math.max(12, Math.round((item.total / maxVal) * 135));
+            const shortTitle = item.title.length > 9 ? item.title.slice(0, 8) + "…" : item.title;
+
+            return `
+              <button type="button" data-candle-idx="${idx}"
+                class="candle-col flex flex-col items-center justify-end w-11 sm:w-12 group focus:outline-none cursor-pointer">
+                <span class="text-[10px] font-extrabold text-slate-600 mb-1 whitespace-nowrap">${formatCompactTRY(item.total)}</span>
+                <div class="flex flex-col items-center justify-end h-[148px]">
+                  <div class="w-[2px] h-2.5 rounded-full ${color.wick} opacity-80"></div>
+                  <div class="w-4 sm:w-[18px] rounded-t-sm bg-gradient-to-t ${color.bar} shadow-xs transition-all duration-300 group-hover:brightness-110 group-hover:scale-x-110"
+                    style="height: ${barH}px"></div>
+                </div>
+                <span class="mt-1.5 text-[10px] font-bold text-slate-700 group-hover:text-indigo-700 whitespace-nowrap">${escapeHTML(shortTitle)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function positionTooltip(targetEl) {
+      candleFloatingTooltip.classList.remove("hidden");
+      const rect = targetEl.getBoundingClientRect();
+      const ttRect = candleFloatingTooltip.getBoundingClientRect();
+      const pad = 10;
+
+      let left = rect.left + rect.width / 2 - ttRect.width / 2;
+      left = Math.max(pad, Math.min(left, window.innerWidth - ttRect.width - pad));
+
+      let top = rect.top - ttRect.height - 8;
+      if (top < pad) {
+        top = Math.min(rect.bottom + 8, window.innerHeight - ttRect.height - pad);
+      }
+
+      candleFloatingTooltip.style.left = `${left}px`;
+      candleFloatingTooltip.style.top = `${top}px`;
+    }
+
+    function showCandleTooltip(colEl) {
+      const idx = Number(colEl.dataset.candleIdx);
+      const item = currentCandleItems[idx];
+      if (!item) return;
+
+      const personRows = Object.entries(item.byPerson)
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, val]) => `
+          <div class="flex justify-between gap-3">
+            <span class="text-slate-300 truncate">${escapeHTML(name)}:</span>
+            <span class="font-bold text-white whitespace-nowrap">${formatTRY(val)}</span>
+          </div>
+        `).join("");
+
+      candleFloatingTooltip.innerHTML = `
+        <p class="font-extrabold text-xs mb-1">${escapeHTML(item.title)} <span class="text-slate-400 font-semibold">(${item.count} kez)</span></p>
+        <div class="flex justify-between gap-3 text-indigo-300 font-extrabold pb-1.5 mb-1.5 border-b border-white/15">
+          <span>Toplam:</span>
+          <span>${formatTRY(item.total)}</span>
+        </div>
+        <div class="space-y-0.5">${personRows}</div>
+      `;
+      positionTooltip(colEl);
+    }
+
+    function hideCandleTooltip() {
+      candleFloatingTooltip.classList.add("hidden");
+    }
+
+    function renderHistoryFilters() {
+      const people = getPeople();
+      const allBtn = `
+        <button type="button" data-filter-person="all"
+          class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+            filterPersonId === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          }">
+          Tümü
+        </button>
+      `;
+
+      const personBtns = people.map((p) => `
+        <button type="button" data-filter-person="${escapeHTML(p.id)}"
+          class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+            filterPersonId === p.id ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          }">
+          ${escapeHTML(p.name)}
+        </button>
+      `).join("");
+
+      historyPersonFilters.innerHTML = allBtn + personBtns;
+    }
+
+    function renderExpenseList(monthExpenses) {
+      historyCountBadge.textContent = String(monthExpenses.length);
+      historyToggleSubtitle.textContent = isHistoryOpen
+        ? "Listeyi kapatmak için tıkla"
+        : "Detayları ve arama kutusunu görmek için tıkla";
+
+      const q = searchQuery.trim().toLocaleLowerCase("tr-TR");
+      const filtered = monthExpenses.filter((e) => {
+        if (filterPersonId !== "all" && e.person !== filterPersonId) return false;
+        if (q) {
+          const haystack = `${e.description || ""} ${e.details || ""} ${e.category || ""}`.toLocaleLowerCase("tr-TR");
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        expenseListEl.innerHTML = `
+          <div class="py-8 text-center text-xs text-slate-400 font-medium">
+            ${monthExpenses.length === 0 ? "Bu ay için kayıtlı harcama bulunmuyor." : "Arama/filtre kriterine uygun harcama bulunamadı."}
+          </div>
+        `;
+        return;
+      }
+
+      expenseListEl.innerHTML = filtered.map((exp) => {
+        const pObj = getPersonById(exp.person);
+        const pName = pObj ? pObj.name : (exp.personName || "Kişi");
+        const palette = getPersonPalette(pObj);
+
+        return `
+          <div class="py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHTML(exp.description)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${palette.badge}">${escapeHTML(pName)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHTML(exp.category || "Diğer")}</span>
+              </div>
+              ${exp.details ? `<p class="text-xs text-slate-500 break-words">${escapeHTML(exp.details)}</p>` : ""}
+              <p class="text-[11px] font-medium text-slate-400">${formatDateTR(exp.date)}</p>
+            </div>
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <span class="text-sm sm:text-base font-black text-slate-900 mr-1">${formatTRY(exp.amount)}</span>
+              <button type="button" data-edit-id="${escapeHTML(exp.id)}"
+                class="edit-exp-btn p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                title="Harcamayı Düzenle">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+              <button type="button" data-delete-id="${escapeHTML(exp.id)}"
+                class="delete-exp-btn p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                title="Harcamayı Sil">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAddPersonToggles() {
+      const people = getPeople();
+      if (!people.some((p) => p.id === expensePersonInput.value)) {
+        expensePersonInput.value = people[0].id;
+      }
+
+      addPersonToggles.innerHTML = people.map((p) => {
+        const isSelected = expensePersonInput.value === p.id;
+        const palette = getPersonPalette(p);
+        return `
+          <button type="button" data-select-person="${escapeHTML(p.id)}"
+            class="select-person-btn px-4 py-2.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-2 ${
+              isSelected
+                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+            }">
+            <span class="w-2 h-2 rounded-full ${isSelected ? "bg-white" : palette.dot}"></span>
+            ${escapeHTML(p.name)}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderRecentExpenses() {
+      const recent = [...allExpenses]
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 5);
+
+      if (recent.length === 0) {
+        recentExpensesList.innerHTML = `
+          <p class="py-6 text-center text-xs text-slate-400 font-medium">Henüz harcama eklenmedi.</p>
+        `;
+        return;
+      }
+
+      recentExpensesList.innerHTML = recent.map((exp) => {
+        const pObj = getPersonById(exp.person);
+        const pName = pObj ? pObj.name : (exp.personName || "Kişi");
+        const palette = getPersonPalette(pObj);
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-bold text-slate-900 truncate">${escapeHTML(exp.description)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${palette.badge}">${escapeHTML(pName)}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${formatDateTR(exp.date)} • ${escapeHTML(exp.category || "Diğer")}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-sm font-black text-slate-900 mr-1">${formatTRY(exp.amount)}</span>
+              <button type="button" data-edit-id="${escapeHTML(exp.id)}"
+                class="edit-exp-btn p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                title="Harcamayı Düzenle">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+              <button type="button" data-delete-id="${escapeHTML(exp.id)}"
+                class="delete-exp-btn p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                title="Harcamayı Sil">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startEditExpense(expenseId) {
+      const exp = allExpenses.find((e) => e.id === expenseId);
+      if (!exp) return;
+
+      editingExpenseId = exp.id;
+      addFormTitle.textContent = "Harcamayı Düzenle";
+      addFormSubtitle.textContent = "Mevcut harcama bilgilerini güncelleyip kaydedebilirsin";
+      expenseSubmitBtn.textContent = "Değişiklikleri Kaydet";
+      expenseSubmitBtn.className = "w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-emerald-200 transition";
+      cancelEditBtn.classList.remove("hidden");
+
+      expensePersonInput.value = exp.person || "";
+      expenseDescInput.value = exp.description || "";
+      expenseDetailsInput.value = exp.details || "";
+      expenseAmountInput.value = exp.amount || "";
+      expenseCategoryInput.value = exp.category || "Diğer";
+      expenseDateInput.value = exp.date || getTodayISO();
+
+      switchAppTab("add");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => expenseDescInput.focus(), 80);
+    }
+
+    function cancelEditExpense(silent = false) {
+      editingExpenseId = null;
+      addFormTitle.textContent = "Yeni Harcama Ekle";
+      addFormSubtitle.textContent = "Alışveriş başlığını ve aldığın ürünlerin içeriğini gir";
+      expenseSubmitBtn.textContent = "Harcamayı Kaydet";
+      expenseSubmitBtn.className = "w-full py-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-indigo-200 transition";
+      cancelEditBtn.classList.add("hidden");
+
+      expenseDescInput.value = "";
+      expenseDetailsInput.value = "";
+      expenseAmountInput.value = "";
+      expenseDateInput.value = getTodayISO();
+      const people = getPeople();
+      if (people[0]) expensePersonInput.value = people[0].id;
+      renderAddPersonToggles();
+
+      if (!silent) showToast("Düzenleme iptal edildi");
+    }
+
+    function renderCompareCardDetails(containerEl, limit, spent, isYearly = false) {
+      if (spent === 0 && limit === 0) {
+        containerEl.innerHTML = `<p class="text-slate-400 font-medium py-1">Bu dönem için henüz veri yok.</p>`;
+        return;
+      }
+
+      const hasLimit = limit > 0;
+      const diff = hasLimit ? limit - spent : null;
+      const savingsPct = hasLimit ? Math.round((diff / limit) * 100) : null;
+
+      let remainingHTML = `<span class="font-bold text-slate-400">Limit yok</span>`;
+      let remainingLabel = isYearly ? "Net Kalan:" : "Kalan:";
+      if (hasLimit) {
+        if (diff >= 0) {
+          remainingHTML = `<span class="font-extrabold text-emerald-600">+${formatTRY(diff)} <span class="text-[10px] font-bold">(%${savingsPct})</span></span>`;
+        } else {
+          remainingLabel = isYearly ? "Net Aşım:" : "Aşım:";
+          remainingHTML = `<span class="font-extrabold text-rose-600">-${formatTRY(Math.abs(diff))} <span class="text-[10px] font-bold">(%${Math.abs(savingsPct)})</span></span>`;
+        }
+      }
+
+      containerEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 font-medium">${isYearly ? "Toplam Limit:" : "Limit:"}</span>
+          <span class="font-bold text-slate-800">${hasLimit ? formatTRY(limit) : "Belirlenmedi"}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 font-medium">Harcanan:</span>
+          <span class="font-black text-slate-900">${formatTRY(spent)}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="text-slate-500 font-medium">${remainingLabel}</span>
+          ${remainingHTML}
+        </div>
+      `;
+    }
+
+    function showCompareTooltip(colEl) {
+      const mIdx = Number(colEl.dataset.compareIdx);
+      const m = currentCompareStats[mIdx];
+      if (!m) return;
+
+      const hasLimit = m.target > 0;
+      const usagePct = hasLimit ? Math.round((m.total / m.target) * 100) : null;
+      const savePct = hasLimit ? Math.round((m.remaining / m.target) * 100) : null;
+
+      let statusLine = `<div class="flex justify-between gap-3"><span>Kalan / Tasarruf:</span><span class="font-bold text-slate-400">Limit yok</span></div>`;
+      if (hasLimit) {
+        if (m.remaining >= 0) {
+          statusLine = `
+            <div class="flex justify-between gap-3"><span>Kalan (Tasarruf):</span><span class="font-bold text-emerald-400">+${formatTRY(m.remaining)}</span></div>
+            <div class="flex justify-between gap-3"><span>Tasarruf Oranı:</span><span class="font-bold text-emerald-300">%${savePct}</span></div>
+          `;
+        } else {
+          statusLine = `
+            <div class="flex justify-between gap-3"><span>Bütçe Aşımı:</span><span class="font-bold text-rose-400">-${formatTRY(Math.abs(m.remaining))}</span></div>
+            <div class="flex justify-between gap-3"><span>Kullanım Oranı:</span><span class="font-bold text-rose-300">%${usagePct}</span></div>
+          `;
+        }
+      }
+
+      candleFloatingTooltip.innerHTML = `
+        <p class="font-extrabold text-xs mb-1">${m.name} ${compareYear} <span class="text-slate-400 font-semibold">(${m.count} işlem)</span></p>
+        <div class="space-y-0.5 text-slate-200 border-t border-white/15 pt-1.5">
+          <div class="flex justify-between gap-3"><span>Bütçe Limiti:</span><span class="font-bold">${hasLimit ? formatTRY(m.target) : "Yok"}</span></div>
+          <div class="flex justify-between gap-3"><span>Harcanan:</span><span class="font-bold text-indigo-300">${formatTRY(m.total)}</span></div>
+          ${statusLine}
+        </div>
+      `;
+      positionTooltip(colEl);
+    }
+
+    function renderCompareView() {
+      const monthlyStats = MONTHS_TR.map((name, monthIdx) => {
+        const prefix = getMonthKey(compareYear, monthIdx);
+        const items = allExpenses.filter((exp) => exp.date && exp.date.startsWith(prefix));
+        const total = items.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const rawTarget = Number(monthlyTargets[prefix]);
+        const target = rawTarget > 0 ? rawTarget : 0;
+        const remaining = target > 0 ? target - total : null;
+        return { monthIdx, name, shortName: name.slice(0, 3), total, count: items.length, target, remaining };
+      });
+      currentCompareStats = monthlyStats;
+
+      const activeMonths = monthlyStats.filter((m) => m.total > 0);
+      const yearTotal = monthlyStats.reduce((sum, m) => sum + m.total, 0);
+      const yearLimitTotal = monthlyStats.reduce((sum, m) => sum + m.target, 0);
+
+      if (yearLimitTotal > 0) {
+        const netRate = Math.round(((yearLimitTotal - yearTotal) / yearLimitTotal) * 100);
+        compareYearAvg.textContent = netRate >= 0 ? `Tasarruf: %${netRate}` : `Aşım: %${Math.abs(netRate)}`;
+        compareYearAvg.className = netRate >= 0
+          ? "text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full"
+          : "text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full";
+      } else {
+        const yearAvg = activeMonths.length > 0 ? yearTotal / activeMonths.length : 0;
+        compareYearAvg.textContent = `Ort: ${formatTRY(Math.round(yearAvg))}`;
+        compareYearAvg.className = "text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full";
+      }
+      renderCompareCardDetails(compareYearDetails, yearLimitTotal, yearTotal, true);
+
+      let maxItem = null;
+      let minItem = null;
+      if (activeMonths.length > 0) {
+        maxItem = activeMonths.reduce((a, b) => (b.total > a.total ? b : a));
+        minItem = activeMonths.reduce((a, b) => (b.total < a.total ? b : a));
+      }
+
+      if (maxItem) {
+        compareMaxMonth.textContent = maxItem.name;
+        renderCompareCardDetails(compareMaxDetails, maxItem.target, maxItem.total);
+      } else {
+        compareMaxMonth.textContent = "Veri yok";
+        renderCompareCardDetails(compareMaxDetails, 0, 0);
+      }
+
+      if (minItem) {
+        compareMinMonth.textContent = minItem.name;
+        renderCompareCardDetails(compareMinDetails, minItem.target, minItem.total);
+      } else {
+        compareMinMonth.textContent = "Veri yok";
+        renderCompareCardDetails(compareMinDetails, 0, 0);
+      }
+
+      compareMonthGrid.innerHTML = monthlyStats.map((m) => {
+        let badge = "";
+        if (maxItem && m.monthIdx === maxItem.monthIdx) {
+          badge = `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">En Çok</span>`;
+        } else if (minItem && m.monthIdx === minItem.monthIdx && activeMonths.length > 1) {
+          badge = `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">En Az</span>`;
+        }
+
+        let remainingRow = `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">Kalan:</span><span class="font-bold text-slate-400">Limit yok</span></div>`;
+        if (m.target > 0) {
+          if (m.remaining >= 0) {
+            remainingRow = `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-500">Kalan:</span><span class="font-extrabold text-emerald-600">+${formatTRY(m.remaining)}</span></div>`;
+          } else {
+            remainingRow = `<div class="flex items-center justify-between text-[11px]"><span class="text-rose-500">Aşım:</span><span class="font-extrabold text-rose-600">-${formatTRY(Math.abs(m.remaining))}</span></div>`;
+          }
+        }
+
+        return `
+          <button type="button" data-jump-month="${m.monthIdx}"
+            class="compare-jump-btn p-3 rounded-xl border ${m.total > 0 ? "bg-slate-50/70 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30" : "bg-slate-50/30 border-slate-200/60 hover:border-slate-300"} transition text-left flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900">${m.name}</span>
+              ${badge}
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">Limit:</span>
+                <span class="font-bold text-slate-600">${m.target > 0 ? formatTRY(m.target) : "-"}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">Harcanan:</span>
+                <span class="font-black ${m.total > 0 ? "text-slate-900" : "text-slate-400"}">${formatTRY(m.total)}</span>
+              </div>
+              ${remainingRow}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const maxScale = Math.max(
+        ...monthlyStats.map((m) => Math.max(m.total, m.target > 0 ? Math.abs(m.remaining) : 0)),
+        1
+      );
+
+      compareChartContainer.innerHTML = `
+        <div class="grid grid-cols-12 gap-1.5 sm:gap-2 min-w-[600px] items-end pt-3 pb-2 border-b border-slate-200">
+          ${monthlyStats.map((m) => {
+            const hasLimit = m.target > 0;
+            const isOver = hasLimit && m.remaining < 0;
+            const remainingAbs = hasLimit ? Math.abs(m.remaining) : 0;
+
+            const spentH = m.total > 0 ? Math.max(8, Math.round((m.total / maxScale) * 105)) : 4;
+            const spentBarClass = m.total > 0
+              ? (isOver ? "from-rose-500 to-rose-600" : "from-indigo-500 to-indigo-600")
+              : "from-slate-200 to-slate-200";
+            const spentWickClass = m.total > 0 ? (isOver ? "bg-rose-400" : "bg-indigo-400") : "bg-slate-200";
+
+            const remH = hasLimit && remainingAbs > 0 ? Math.max(8, Math.round((remainingAbs / maxScale) * 105)) : 0;
+            const remBarClass = isOver ? "from-rose-400 to-red-500" : "from-emerald-400 to-teal-500";
+            const remWickClass = isOver ? "bg-rose-300" : "bg-emerald-400";
+
+            let bottomNetHTML = `<span class="text-[9px] font-semibold text-slate-400 mt-0.5">-</span>`;
+            let bottomRateHTML = `<span class="text-[8px] font-semibold text-slate-300">limit yok</span>`;
+            if (hasLimit) {
+              const rate = Math.round((m.remaining / m.target) * 100);
+              if (m.remaining >= 0) {
+                bottomNetHTML = `<span class="text-[9px] font-extrabold text-emerald-600 mt-0.5 whitespace-nowrap">+${formatCompactTRY(m.remaining)}</span>`;
+                bottomRateHTML = `<span class="text-[8px] font-bold text-emerald-600/80 bg-emerald-50 px-1 rounded">%${rate} kar</span>`;
+              } else {
+                bottomNetHTML = `<span class="text-[9px] font-extrabold text-rose-600 mt-0.5 whitespace-nowrap">-${formatCompactTRY(Math.abs(m.remaining))}</span>`;
+                bottomRateHTML = `<span class="text-[8px] font-bold text-rose-600/90 bg-rose-50 px-1 rounded">%${Math.abs(rate)} aşım</span>`;
+              }
+            }
+
+            return `
+              <button type="button" data-jump-month="${m.monthIdx}" data-compare-idx="${m.monthIdx}"
+                class="compare-jump-btn compare-candle-col flex flex-col items-center justify-end group cursor-pointer focus:outline-none">
+                <span class="text-[9px] font-bold text-slate-500 mb-1 whitespace-nowrap">${m.total > 0 ? formatCompactTRY(m.total) : "-"}</span>
+                <div class="w-full flex items-end justify-center gap-1 h-[118px]">
+                  <div class="flex flex-col items-center justify-end">
+                    ${m.total > 0 ? `<div class="w-[2px] h-2 rounded-full ${spentWickClass} opacity-80"></div>` : ""}
+                    <div class="w-3 sm:w-3.5 rounded-t-sm bg-gradient-to-t ${spentBarClass} transition-all duration-300 group-hover:brightness-110" style="height: ${spentH}px"></div>
+                  </div>
+                  ${remH > 0 ? `
+                    <div class="flex flex-col items-center justify-end">
+                      <div class="w-[2px] h-2 rounded-full ${remWickClass} opacity-80"></div>
+                      <div class="w-3 sm:w-3.5 rounded-t-sm bg-gradient-to-t ${remBarClass} transition-all duration-300 group-hover:brightness-110" style="height: ${remH}px"></div>
+                    </div>
+                  ` : ""}
+                </div>
+                <span class="mt-1.5 text-[10px] font-extrabold text-slate-800 group-hover:text-indigo-700">${m.shortName}</span>
+                ${bottomNetHTML}
+                ${bottomRateHTML}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderSettingsPeople() {
+      const people = getPeople();
+
+      settingsPeopleList.innerHTML = people.map((p) => {
+        const palette = getPersonPalette(p);
+        return `
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-3 h-3 rounded-full ${palette.dot} shrink-0 ml-1"></span>
+            <input type="text" value="${escapeHTML(p.name)}" maxlength="24" data-rename-id="${escapeHTML(p.id)}"
+              class="person-rename-input flex-1 bg-white px-3 py-2 rounded-lg border border-slate-200 focus:border-indigo-500 outline-none text-sm font-bold text-slate-800" />
+            <button type="button" data-save-person="${escapeHTML(p.id)}"
+              class="save-person-btn px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shrink-0">
+              Kaydet
+            </button>
+            ${people.length > 1 ? `
+              <button type="button" data-remove-person="${escapeHTML(p.id)}"
+                class="remove-person-btn p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
+                title="Kişiyi Sil">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openTargetModal() {
+      const periodKey = getMonthKey(selectedYear, selectedMonth);
+      targetModalPeriod.textContent = `${MONTHS_TR[selectedMonth]} ${selectedYear} için hedef belirle`;
+      targetInput.value = monthlyTargets[periodKey] > 0 ? monthlyTargets[periodKey] : "";
+      targetModal.classList.remove("hidden");
+      setTimeout(() => targetInput.focus(), 50);
+    }
+
+    function closeTargetModal() {
+      targetModal.classList.add("hidden");
+    }
+
+    function openDeleteModal(expenseId) {
+      pendingDeleteId = expenseId;
+      deleteModal.classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.add("hidden");
+    }
+
+    authTabLogin.addEventListener("click", () => switchAuthMode("login"));
+    authTabRegister.addEventListener("click", () => switchAuthMode("register"));
+
+    openForgotBtn.addEventListener("click", () => {
+      forgotEmailInput.value = "";
+      switchAuthMode("forgot");
+      setTimeout(() => forgotEmailInput.focus(), 50);
+    });
+
+    forgotBackBtn.addEventListener("click", () => switchAuthMode("login"));
+    mailPreviewBackBtn.addEventListener("click", () => {
+      pendingResetUserKey = null;
+      switchAuthMode("login");
+    });
+    resetCancelBtn.addEventListener("click", () => {
+      pendingResetUserKey = null;
+      resetPasswordForm.reset();
+      switchAuthMode("login");
+    });
+
+    forgotForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = forgotEmailInput.value.trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        showToast("Lütfen geçerli bir e-posta adresi girin", "error");
+        return;
+      }
+
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      const matchedKey = Object.keys(users).find(
+        (k) => users[k].email && users[k].email.toLowerCase() === email
+      );
+
+      if (!matchedKey) {
+        showToast("Bu e-posta adresiyle kayıtlı bir hesap bulunamadı", "error");
+        return;
+      }
+
+      pendingResetUserKey = matchedKey;
+      mailPreviewTo.textContent = users[matchedKey].email;
+      switchAuthMode("mail-preview");
+      showToast("Şifre sıfırlama maili oluşturuldu");
+    });
+
+    mailResetLinkBtn.addEventListener("click", () => {
+      if (!pendingResetUserKey) return;
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      const userObj = users[pendingResetUserKey];
+      if (!userObj) {
+        switchAuthMode("login");
+        return;
+      }
+      resetAccountLabel.textContent = `@${userObj.displayName}`;
+      resetPasswordForm.reset();
+      switchAuthMode("reset");
+      setTimeout(() => resetNewPasswordInput.focus(), 50);
+    });
+
+    resetPasswordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!pendingResetUserKey) {
+        switchAuthMode("login");
+        return;
+      }
+
+      const newPass = resetNewPasswordInput.value;
+      const confirmPass = resetConfirmPasswordInput.value;
+
+      if (newPass.length < 4) {
+        showToast("Yeni şifre en az 4 karakter olmalıdır", "error");
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast("Yeni şifreler birbiriyle uyuşmuyor", "error");
+        return;
+      }
+
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      if (!users[pendingResetUserKey]) {
+        showToast("Hesap bulunamadı", "error");
+        switchAuthMode("login");
+        return;
+      }
+
+      users[pendingResetUserKey].password = newPass;
+      saveToStorage(STORAGE_USERS_KEY, users);
+
+      const displayName = users[pendingResetUserKey].displayName;
+      pendingResetUserKey = null;
+      resetPasswordForm.reset();
+      loginUsernameInput.value = displayName;
+      loginPasswordInput.value = "";
+      switchAuthMode("login");
+      showToast("Şifreniz güncellendi");
+    });
+
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawUser = regUsernameInput.value.trim();
+      const email = regEmailInput.value.trim().toLowerCase();
+      const pass = regPasswordInput.value;
+      const passConfirm = regPasswordConfirmInput.value;
+
+      if (rawUser.length < 3) {
+        showToast("Kullanıcı adı en az 3 karakter olmalıdır", "error");
+        return;
+      }
+      if (!email || !email.includes("@") || !email.includes(".")) {
+        showToast("Lütfen geçerli bir e-posta adresi girin", "error");
+        return;
+      }
+      if (pass.length < 4) {
+        showToast("Şifre en az 4 karakter olmalıdır", "error");
+        return;
+      }
+      if (pass !== passConfirm) {
+        showToast("Şifreler birbiriyle uyuşmuyor", "error");
+        return;
+      }
+
+      const key = rawUser.toLocaleLowerCase("tr-TR");
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      if (users[key]) {
+        showToast("Bu kullanıcı adı zaten alınmış", "error");
+        return;
+      }
+
+      const emailExists = Object.values(users).some(
+        (u) => u.email && u.email.toLowerCase() === email
+      );
+      if (emailExists) {
+        showToast("Bu e-posta adresi zaten başka bir hesapta kayıtlı", "error");
+        return;
+      }
+
+      users[key] = {
+        displayName: rawUser,
+        email: email,
+        password: pass,
+        people: [{ id: "p_" + Date.now(), name: rawUser, colorIdx: 0 }]
+      };
+      saveToStorage(STORAGE_USERS_KEY, users);
+
+      registerForm.reset();
+      loginUsernameInput.value = rawUser;
+      loginPasswordInput.value = "";
+      switchAuthMode("login");
+      showToast("Kaydedildi. Şimdi giriş yapabilirsin");
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawUser = loginUsernameInput.value.trim();
+      const pass = loginPasswordInput.value;
+      const key = rawUser.toLocaleLowerCase("tr-TR");
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+
+      if (!users[key] || users[key].password !== pass) {
+        showToast("Kullanıcı adı veya şifre hatalı", "error");
+        return;
+      }
+
+      if (loginRememberInput.checked) {
+        saveToStorage(STORAGE_AUTO_USER_KEY, key);
+        saveToStorage(STORAGE_SAVED_USERNAME_KEY, users[key].displayName);
+      } else {
+        saveToStorage(STORAGE_AUTO_USER_KEY, null);
+      }
+
+      enterApp(key);
+      showToast(`Hoş geldin, ${users[key].displayName}`);
+    });
+
+    brandHomeBtn.addEventListener("click", () => switchAppTab("dashboard"));
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => switchAppTab(btn.dataset.tab));
+    });
+    quickAddExpenseBtn.addEventListener("click", () => switchAppTab("add"));
+    backToDashboardBtn.addEventListener("click", () => switchAppTab("dashboard"));
+    openCompareBtn.addEventListener("click", () => {
+      compareYear = selectedYear;
+      initPeriodSelectors();
+      switchAppTab("compare");
+    });
+    compareBackBtn.addEventListener("click", () => switchAppTab("dashboard"));
+
+    monthSelect.addEventListener("change", () => {
+      selectedMonth = Number(monthSelect.value);
+      if (!editingExpenseId) expenseDateInput.value = getTodayISO();
+      renderDashboard();
+    });
+    yearSelect.addEventListener("change", () => {
+      selectedYear = Number(yearSelect.value);
+      compareYear = selectedYear;
+      compareYearSelect.value = String(compareYear);
+      if (!editingExpenseId) expenseDateInput.value = getTodayISO();
+      renderDashboard();
+      if (activeTab === "compare") renderCompareView();
+    });
+    compareYearSelect.addEventListener("change", () => {
+      compareYear = Number(compareYearSelect.value);
+      renderCompareView();
+    });
+
+    function handleCompareMonthJump(e) {
+      const btn = e.target.closest(".compare-jump-btn");
+      if (!btn) return;
+      selectedYear = compareYear;
+      selectedMonth = Number(btn.dataset.jumpMonth);
+      initPeriodSelectors();
+      switchAppTab("dashboard");
+    }
+    compareMonthGrid.addEventListener("click", handleCompareMonthJump);
+    compareChartContainer.addEventListener("click", handleCompareMonthJump);
+
+    candleChartContainer.addEventListener("mouseover", (e) => {
+      const col = e.target.closest(".candle-col");
+      if (col) showCandleTooltip(col);
+    });
+    candleChartContainer.addEventListener("mouseout", (e) => {
+      const col = e.target.closest(".candle-col");
+      if (col && !col.contains(e.relatedTarget)) hideCandleTooltip();
+    });
+    candleChartContainer.addEventListener("focusin", (e) => {
+      const col = e.target.closest(".candle-col");
+      if (col) showCandleTooltip(col);
+    });
+    candleChartContainer.addEventListener("focusout", hideCandleTooltip);
+    candleChartContainer.addEventListener("scroll", hideCandleTooltip, { passive: true });
+
+    compareChartContainer.addEventListener("mouseover", (e) => {
+      const col = e.target.closest(".compare-candle-col");
+      if (col) showCompareTooltip(col);
+    });
+    compareChartContainer.addEventListener("mouseout", (e) => {
+      const col = e.target.closest(".compare-candle-col");
+      if (col && !col.contains(e.relatedTarget)) hideCandleTooltip();
+    });
+    compareChartContainer.addEventListener("focusin", (e) => {
+      const col = e.target.closest(".compare-candle-col");
+      if (col) showCompareTooltip(col);
+    });
+    compareChartContainer.addEventListener("focusout", hideCandleTooltip);
+    compareChartContainer.addEventListener("scroll", hideCandleTooltip, { passive: true });
+    window.addEventListener("scroll", hideCandleTooltip, { passive: true });
+
+    toggleHistoryBtn.addEventListener("click", () => {
+      isHistoryOpen = !isHistoryOpen;
+      historyPanel.classList.toggle("hidden", !isHistoryOpen);
+      historyChevron.classList.toggle("rotate-180", isHistoryOpen);
+      historyToggleSubtitle.textContent = isHistoryOpen
+        ? "Listeyi kapatmak için tıkla"
+        : "Detayları ve arama kutusunu görmek için tıkla";
+    });
+
+    historySearchInput.addEventListener("input", () => {
+      searchQuery = historySearchInput.value;
+      renderExpenseList(getFilteredMonthExpenses());
+    });
+
+    historyPersonFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".history-filter-btn");
+      if (!btn) return;
+      filterPersonId = btn.dataset.filterPerson;
+      renderHistoryFilters();
+      renderExpenseList(getFilteredMonthExpenses());
+    });
+
+    addPersonToggles.addEventListener("click", (e) => {
+      const btn = e.target.closest(".select-person-btn");
+      if (!btn) return;
+      expensePersonInput.value = btn.dataset.selectPerson;
+      renderAddPersonToggles();
+    });
+
+    expenseForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const personId = expensePersonInput.value;
+      const personObj = getPersonById(personId);
+      const description = expenseDescInput.value.trim();
+      const details = expenseDetailsInput.value.trim();
+      const amount = Number(expenseAmountInput.value);
+      const category = expenseCategoryInput.value;
+      const date = expenseDateInput.value;
+
+      if (!personId || !description || !amount || amount <= 0 || !date) {
+        showToast("Lütfen tüm zorunlu alanları geçerli doldurun", "error");
+        return;
+      }
+
+      if (editingExpenseId) {
+        const idx = allExpenses.findIndex((item) => item.id === editingExpenseId);
+        if (idx !== -1) {
+          allExpenses[idx] = {
+            ...allExpenses[idx],
+            person: personId,
+            personName: personObj ? personObj.name : "Kişi",
+            description,
+            details,
+            amount,
+            category,
+            date
+          };
+          saveToStorage(getUserExpensesKey(currentUserKey), allExpenses);
+
+          const parts = date.split("-");
+          if (parts.length === 3) {
+            selectedYear = Number(parts[0]);
+            selectedMonth = Number(parts[1]) - 1;
+            initPeriodSelectors();
+          }
+
+          cancelEditExpense(true);
+          renderAll();
+          switchAppTab("dashboard");
+          showToast("Harcama güncellendi");
+          return;
+        }
+      }
+
+      const newExpense = {
+        id: "exp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        person: personId,
+        personName: personObj ? personObj.name : "Kişi",
+        description,
+        details,
+        amount,
+        category,
+        date,
+        createdAt: Date.now()
+      };
+
+      allExpenses.push(newExpense);
+      saveToStorage(getUserExpensesKey(currentUserKey), allExpenses);
+
+      const parts = date.split("-");
+      if (parts.length === 3) {
+        selectedYear = Number(parts[0]);
+        selectedMonth = Number(parts[1]) - 1;
+        initPeriodSelectors();
+      }
+
+      expenseDescInput.value = "";
+      expenseDetailsInput.value = "";
+      expenseAmountInput.value = "";
+      renderAll();
+      showToast("Harcama kaydedildi");
+    });
+
+    cancelEditBtn.addEventListener("click", () => cancelEditExpense(false));
+
+    function handleExpenseActionClick(e) {
+      const editBtn = e.target.closest(".edit-exp-btn");
+      if (editBtn) {
+        startEditExpense(editBtn.dataset.editId);
+        return;
+      }
+      const delBtn = e.target.closest(".delete-exp-btn");
+      if (delBtn) {
+        openDeleteModal(delBtn.dataset.deleteId);
+      }
+    }
+    expenseListEl.addEventListener("click", handleExpenseActionClick);
+    recentExpensesList.addEventListener("click", handleExpenseActionClick);
+
+    editTargetBtn.addEventListener("click", openTargetModal);
+    targetCancelBtn.addEventListener("click", closeTargetModal);
+    targetModal.addEventListener("click", (e) => {
+      if (e.target === targetModal) closeTargetModal();
+    });
+    targetForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = Number(targetInput.value);
+      const periodKey = getMonthKey(selectedYear, selectedMonth);
+      if (val > 0) {
+        monthlyTargets[periodKey] = val;
+        showToast("Aylık hedef güncellendi");
+      } else {
+        delete monthlyTargets[periodKey];
+        showToast("Bu ayın hedefi kaldırıldı");
+      }
+      saveToStorage(getUserTargetsKey(currentUserKey), monthlyTargets);
+      closeTargetModal();
+      renderAll();
+    });
+
+    deleteCancelBtn.addEventListener("click", closeDeleteModal);
+    deleteModal.addEventListener("click", (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+    deleteConfirmBtn.addEventListener("click", () => {
+      if (!pendingDeleteId) return;
+      allExpenses = allExpenses.filter((e) => e.id !== pendingDeleteId);
+      saveToStorage(getUserExpensesKey(currentUserKey), allExpenses);
+      if (editingExpenseId === pendingDeleteId) cancelEditExpense(true);
+      closeDeleteModal();
+      renderAll();
+      showToast("Harcama silindi");
+    });
+
+    addPersonForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = newPersonNameInput.value.trim();
+      if (!name) return;
+
+      const people = getPeople();
+      if (people.length >= 10) {
+        showToast("En fazla 10 kişi eklenir", "error");
+        return;
+      }
+
+      const usedColors = new Set(people.map((p) => p.colorIdx));
+      let nextColor = 0;
+      while (usedColors.has(nextColor) && nextColor < 10) nextColor++;
+
+      people.push({ id: "p_" + Date.now(), name, colorIdx: nextColor % PERSON_PALETTE.length });
+      currentUserObj.people = people;
+      persistCurrentUser();
+
+      newPersonNameInput.value = "";
+      renderAll();
+      showToast(`${name} eklendi`);
+    });
+
+    settingsPeopleList.addEventListener("click", (e) => {
+      const saveBtn = e.target.closest(".save-person-btn");
+      if (saveBtn) {
+        const pid = saveBtn.dataset.savePerson;
+        const input = settingsPeopleList.querySelector(`input[data-rename-id="${pid}"]`);
+        const newName = input ? input.value.trim() : "";
+        if (!newName) {
+          showToast("Kişi adı boş olamaz", "error");
+          return;
+        }
+        const people = getPeople();
+        const targetP = people.find((p) => p.id === pid);
+        if (targetP) {
+          targetP.name = newName;
+          currentUserObj.people = people;
+          persistCurrentUser();
+          renderAll();
+          showToast("Kişi adı güncellendi");
+        }
+        return;
+      }
+
+      const removeBtn = e.target.closest(".remove-person-btn");
+      if (removeBtn) {
+        const pid = removeBtn.dataset.removePerson;
+        const people = getPeople();
+        if (people.length <= 1) {
+          showToast("En az 1 kişi kalmalıdır", "error");
+          return;
+        }
+        currentUserObj.people = people.filter((p) => p.id !== pid);
+        if (filterPersonId === pid) filterPersonId = "all";
+        persistCurrentUser();
+        renderAll();
+        showToast("Kişi silindi");
+      }
+    });
+
+    shareAppBtn.addEventListener("click", async () => {
+      const shareUrl = window.location.href;
+      const shareText = "Bütçem — Günlük harcama takip uygulaması (By oguzindala). iPhone'da Safari'den açıp Paylaş → Ana Ekrana Ekle diyerek telefonuna indirebilirsin:";
+
+      if (navigator.share && shareUrl.startsWith("http")) {
+        try {
+          await navigator.share({ title: "Bütçem", text: shareText, url: shareUrl });
+          return;
+        } catch (err) {}
+      }
+
+      if (navigator.clipboard && shareUrl.startsWith("http")) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast("Uygulama linki kopyalandı");
+          return;
+        } catch (err) {}
+      }
+
+      showToast("Önce dosyayı yayınlayıp canlı linkini alabilirsin");
+    });
+
+    if (closeGithubGuideBtn && githubGuideModal) {
+      closeGithubGuideBtn.addEventListener("click", () => {
+        githubGuideModal.classList.add("hidden");
+      });
+      githubGuideModal.addEventListener("click", (e) => {
+        if (e.target === githubGuideModal) githubGuideModal.classList.add("hidden");
+      });
+    }
+
+    settingsAutoLogin.addEventListener("change", () => {
+      if (settingsAutoLogin.checked) {
+        saveToStorage(STORAGE_AUTO_USER_KEY, currentUserKey);
+        if (currentUserObj && currentUserObj.displayName) {
+          saveToStorage(STORAGE_SAVED_USERNAME_KEY, currentUserObj.displayName);
+        }
+        showToast("Otomatik giriş açıldı");
+      } else {
+        saveToStorage(STORAGE_AUTO_USER_KEY, null);
+        showToast("Otomatik giriş kapatıldı");
+      }
+    });
+
+    deleteAccountBtn.addEventListener("click", () => {
+      accountDeleteModal.classList.remove("hidden");
+    });
+    accountDeleteNoBtn.addEventListener("click", () => {
+      accountDeleteModal.classList.add("hidden");
+    });
+    accountDeleteModal.addEventListener("click", (e) => {
+      if (e.target === accountDeleteModal) accountDeleteModal.classList.add("hidden");
+    });
+    accountDeleteYesBtn.addEventListener("click", deleteCurrentAccount);
+
+    logoutBtn.addEventListener("click", logoutUser);
+
+    document.querySelectorAll("[data-open-creator]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        creatorModal.classList.remove("hidden");
+      });
+    });
+    closeCreatorModalBtn.addEventListener("click", () => {
+      creatorModal.classList.add("hidden");
+    });
+    creatorModal.addEventListener("click", (e) => {
+      if (e.target === creatorModal) creatorModal.classList.add("hidden");
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const autoUser = loadFromStorage(STORAGE_AUTO_USER_KEY, null);
+      const savedUsername = loadFromStorage(STORAGE_SAVED_USERNAME_KEY, "");
+      const users = loadFromStorage(STORAGE_USERS_KEY, {});
+      if (autoUser && users[autoUser]) {
+        enterApp(autoUser);
+      } else {
+        switchAuthMode("login");
+        if (savedUsername) {
+          loginUsernameInput.value = savedUsername;
+          loginRememberInput.checked = true;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
